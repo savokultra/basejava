@@ -11,7 +11,7 @@ public class ExceptionUtil {
         private ExceptionUtil() {
         }
 
-        public static StorageException convertException (SQLException e){
+        public static StorageException convertException(SQLException e) {
             if (e instanceof PSQLException) {
                 if (e.getSQLState().equals("23505")) {
                     return new ExistStorageException(null);
