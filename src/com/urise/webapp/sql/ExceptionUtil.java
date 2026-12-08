@@ -7,7 +7,6 @@ import org.postgresql.util.PSQLException;
 import java.sql.SQLException;
 
 public class ExceptionUtil {
-    private ExceptionUtil {
         private ExceptionUtil() {
         }
 
