@@ -1,6 +1,7 @@
 package com.urise.webapp.storage;
 
 import com.urise.webapp.exception.NotExistStorageException;
+import com.urise.webapp.model.ContactType;
 import com.urise.webapp.model.Resume;
 import com.urise.webapp.sql.SqlHelper;
 
@@ -43,17 +44,28 @@ public class SqlStorage implements Storage {
             return null;
         });
     }
-        @Override
-        public Resume get (String uuid){
-            return sqlHelper.execute("SELECT * FROM resume resume WHERE resume.uuid =?", ps -> {
-                ps.setString(1, uuid);
-                ResultSet rs = ps.executeQuery();
-                if (!rs.next()) {
-                    throw new NotExistStorageException(uuid);
-                }
-                return new Resume(uuid, rs.getString("full_name"));
-            });
-        }
+
+    @Override
+    public Resume get(String uuid) {
+        return sqlHelper.execute("" +
+                        " SELECT * FROM resume resume " +
+                        " LEFT JOIN contact c " +
+                        " WHERE resume.uuid =?",
+                ps -> {
+                    ps.setString(1, uuid);
+                    ResultSet rs = ps.executeQuery();
+                    if (!rs.next()) {
+                        throw new NotExistStorageException(uuid);
+                    }
+                    Resume resume = new Resume(uuid, rs.getString("full_name"));
+                    do {
+                        String value = rs.getString("value");
+                        ContactType type = ContactType.valueOf(rs.getString("type"));
+                        resume.addContact(type, value);
+                    } while (rs.next());
+                    return resume;
+                });
+    }
 
     @Override
     public void delete(String uuid) {
@@ -81,8 +93,8 @@ public class SqlStorage implements Storage {
     @Override
     public int size() {
         return sqlHelper.execute("SELECT count(*) FROM resume", st -> {
-            ResultSet rs= st.executeQuery();
-            return  rs.next() ? rs.getInt(1) : 0;
+            ResultSet rs = st.executeQuery();
+            return rs.next() ? rs.getInt(1) : 0;
         });
     }
 }
